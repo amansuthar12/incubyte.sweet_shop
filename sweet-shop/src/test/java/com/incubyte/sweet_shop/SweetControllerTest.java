@@ -49,6 +49,16 @@ public class SweetControllerTest {
     }
 
     @Test
+    public void shouldUpdateUser() throws Exception {
+        // Requirement: PUT /api/auth/users/{id}
+        String json = "{\"username\":\"newname\",\"password\":\"newpass\"}";
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .put("/api/auth/users/1")
+                .content(json)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+    }
+    @Test
     public void shouldLoginUser() throws Exception {
         // Requirement: POST /api/auth/login
         // Note: Assumes user is registered first. In a real test, we'd mock the repo.

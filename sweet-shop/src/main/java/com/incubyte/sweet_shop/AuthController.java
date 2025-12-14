@@ -19,30 +19,36 @@ public class AuthController {
         return userRepository.save(user);
     }
 
+    // Updated Login: Include userId in response
     @PostMapping("/login")
-    public Map<String, String> login(@RequestBody User loginRequest) {
+    public Map<String, Object> login(@RequestBody User loginRequest) {
         User user = userRepository.findByUsername(loginRequest.getUsername())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (user.getPassword().equals(loginRequest.getPassword())) {
-
-            // --- SAFETY PATCH START ---
-            // Force "ADMIN" role if the username is "admin" (Ensures demo works)
+            // Safety Patch for Admin role
             String role = user.getRole();
-            if ("admin".equalsIgnoreCase(user.getUsername())) {
+            if ("admin".equalsIgnoreCase(user.getUsername()))
                 role = "ADMIN";
-            }
-            if (role == null) {
-                role = "USER"; // Default fallback
-            }
-            // --- SAFETY PATCH END ---
+            if (role == null)
+                role = "USER";
 
             return Map.of(
                     "token", "mock-jwt-token-" + user.getId(),
+                    "userId", user.getId(), // <--- NEW: Send ID to frontend
                     "role", role,
                     "message", "Login Successful");
         } else {
             throw new RuntimeException("Invalid credentials");
         }
+    }
+
+    // New: Update Profile
+    @PutMapping("/users/{id}")
+    public User updateUser(@PathVariable Long id, @RequestBody User updatedUser) {
+        User existing = userRepository.findById(id).orElseThrow();
+        existing.setUsername(updatedUser.getUsername());
+        existing.setPassword(updatedUser.getPassword());
+        return userRepository.save(existing);
     }
 }
