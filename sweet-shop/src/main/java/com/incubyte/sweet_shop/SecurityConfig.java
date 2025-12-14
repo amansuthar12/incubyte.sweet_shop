@@ -9,9 +9,11 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // Allow all requests for now to pass TDD quickly
-        http.csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+        http
+                .csrf(csrf -> csrf.disable()) // Disable protections for dev speed
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().permitAll() // <--- CRITICAL: Allow all requests
+                );
         return http.build();
     }
 }
