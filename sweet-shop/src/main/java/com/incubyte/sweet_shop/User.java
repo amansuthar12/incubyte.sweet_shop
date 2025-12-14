@@ -5,11 +5,12 @@ import lombok.Data;
 
 @Entity
 @Data
-@Table(name = "app_users") // 'user' is a reserved keyword in H2
+@Table(name = "app_users")
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String username;
     private String password;
+    private String role; // New Field: "USER" or "ADMIN"
 }
