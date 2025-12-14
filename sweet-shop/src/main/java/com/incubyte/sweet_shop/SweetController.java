@@ -17,12 +17,31 @@ public class SweetController {
         return sweetRepository.findAll();
     }
 
+    @GetMapping("/search")
+    public List<Sweet> searchSweets(@RequestParam String name) {
+        return sweetRepository.findByNameContainingIgnoreCase(name);
+    }
+
     // Adding a manual add method just in case you need to force-add data
     @PostMapping
     public Sweet addSweet(@RequestBody Sweet sweet) {
         return sweetRepository.save(sweet);
     }
-    
+
+    // Admin Feature: Restock
+    @PostMapping("/{id}/restock")
+    public Sweet restockSweet(@PathVariable Long id, @RequestBody Integer amount) {
+        Sweet sweet = sweetRepository.findById(id).orElseThrow();
+        sweet.setQuantity(sweet.getQuantity() + amount);
+        return sweetRepository.save(sweet);
+    }
+
+    // Admin Feature: Delete
+    @DeleteMapping("/{id}")
+    public void deleteSweet(@PathVariable Long id) {
+        sweetRepository.deleteById(id);
+    }
+
     @PostMapping("/{id}/purchase")
     public Sweet purchaseSweet(@PathVariable Long id) {
         Sweet sweet = sweetRepository.findById(id).orElseThrow();
